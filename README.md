@@ -4,6 +4,18 @@
 
 A small-business inventory and sales application built with Python, Streamlit and SQLite. Register products, track stock movements, and review sales and gross profit from one dashboard.
 
+## Preview
+
+![Ameer Stock dashboard with fictional inventory](docs/dashboard.jpg)
+
+![Sales and stock reports](docs/reports.jpg)
+
+## Live demo
+
+The `demo.py` entry point starts a separate temporary workspace for each visitor with fictional inventory. To host it on Streamlit Community Cloud, select this repository, branch `main`, and main file `demo.py`.
+
+Run the demo locally with `python -m streamlit run demo.py`.
+
 ## Features
 
 - Search inventory and identify low-stock products

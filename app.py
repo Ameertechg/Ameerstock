@@ -2,14 +2,28 @@
 import pandas as pd
 import streamlit as st
 from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import stock_store as store
 
 st.set_page_config(page_title="Ameer Stock", page_icon="📦", layout="wide")
-store.initialize()
-items = store.products()
-events = store.history()
-threshold = store.low_stock_threshold()
+demo_mode = globals().get("DEMO_MODE", False)
+if demo_mode:
+    if "demo_directory" not in st.session_state:
+        from demo_data import seed_demo
+        st.session_state.demo_directory = TemporaryDirectory(prefix="ameer-demo-")
+        demo_path = Path(st.session_state.demo_directory.name) / "demo.db"
+        store.initialize(demo_path)
+        seed_demo(demo_path)
+    db_path = Path(st.session_state.demo_directory.name) / "demo.db"
+    st.sidebar.info("Demo workspace · Fictional data for this session.")
+else:
+    db_path = store.DB_PATH
+store.initialize(db_path)
+items = store.products(db_path)
+events = store.history(db_path)
+threshold = store.low_stock_threshold(db_path)
 
 st.sidebar.title("Ameer Stock")
 page = st.sidebar.radio("Navigation", ["Dashboard", "Products", "Stock Management", "Reports", "Settings"])
@@ -80,7 +94,7 @@ elif page == "Products":
             submitted = st.form_submit_button("Register product")
         if submitted:
             try:
-                store.add_product(name, price, quantity, category, condition, available, description, unit_cost=cost)
+                store.add_product(name, price, quantity, category, condition, available, description, db_path, unit_cost=cost)
                 st.success("Product registered.")
                 st.rerun()
             except ValueError as exc:
@@ -105,7 +119,7 @@ elif page == "Products":
                 saved = st.form_submit_button("Save changes")
             if saved:
                 try:
-                    store.edit_product(item["id"], name, price, category, condition, available, description,
+                    store.edit_product(item["id"], name, price, category, condition, available, description, db_path,
                                        unit_cost=cost if has_cost else None)
                     st.success("Product updated.")
                 except ValueError as exc:
@@ -131,7 +145,7 @@ elif page == "Stock Management":
             submitted = st.form_submit_button("Record movement")
         if submitted:
             try:
-                balance = store.move_stock(item["id"], action, quantity, purchase_cost=cost if has_cost else None)
+                balance = store.move_stock(item["id"], action, quantity, db_path, purchase_cost=cost if has_cost else None)
                 st.success(f"{action} recorded. Remaining stock: {balance}.")
             except ValueError as exc:
                 st.error(str(exc))
@@ -140,7 +154,7 @@ elif page == "Stock Management":
             confirmed = st.checkbox("Confirm deletion")
             if st.button("Delete product", disabled=not confirmed):
                 try:
-                    store.remove_product(item["id"])
+                    store.remove_product(item["id"], db_path)
                     st.rerun()
                 except ValueError as exc:
                     st.error(str(exc))
@@ -191,5 +205,5 @@ elif page == "Settings":
         value = st.number_input("Low stock threshold", min_value=0, value=threshold, step=1)
         saved = st.form_submit_button("Save settings")
     if saved:
-        store.set_low_stock_threshold(value)
+        store.set_low_stock_threshold(value, db_path)
         st.success("Settings saved.")
