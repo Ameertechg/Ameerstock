@@ -1,5 +1,7 @@
 # Ameer Stock
 
+[![Tests](https://github.com/Ameertechg/Ameerstock/actions/workflows/tests.yml/badge.svg)](https://github.com/Ameertechg/Ameerstock/actions/workflows/tests.yml)
+
 A small-business inventory and sales application built with Python, Streamlit and SQLite. Register products, track stock movements, and review sales and gross profit from one dashboard.
 
 ## Features
