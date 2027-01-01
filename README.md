@@ -12,6 +12,8 @@ A small-business inventory and sales application built with Python, Streamlit an
 
 ## Live demo
 
+[Open the Ameer Stock live demo](https://ameerstock.streamlit.app/)
+
 The `demo.py` entry point starts a separate temporary workspace for each visitor with fictional inventory. To host it on Streamlit Community Cloud, select this repository, branch `main`, and main file `demo.py`.
 
 Run the demo locally with `python -m streamlit run demo.py`.
